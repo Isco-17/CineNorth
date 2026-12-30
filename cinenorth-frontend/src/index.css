@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Georgia', 'Times New Roman', serif;
+  --color-ink-950: var(--cn-bg);
+  --color-ink-900: var(--cn-surface);
+  --color-ink-800: var(--cn-raised);
+  --color-ink-700: var(--cn-raised-2);
+  --color-ink-600: var(--cn-raised-3);
+  --color-paper-50: var(--cn-text);
+  --color-paper-100: var(--cn-muted);
+  --color-brand-300: var(--cn-brand-300);
+  --color-brand-400: var(--cn-brand-400);
+  --color-brand-500: var(--cn-brand-500);
+  --color-brand-600: var(--cn-brand-600);
+  --color-on-brand: var(--cn-on-brand);
+  --color-line: var(--cn-line);
+  --color-control: var(--cn-control);
+  --color-hover-subtle: var(--cn-hover-subtle);
+  --color-hover-soft: var(--cn-hover-soft);
+  --color-hover: var(--cn-hover);
+  --color-hover-strong: var(--cn-hover-strong);
+  --color-error: var(--cn-error);
+  --color-error-soft: var(--cn-error-soft);
+  --color-success: var(--cn-success);
+  --color-success-soft: var(--cn-success-soft);
+  --color-warning: var(--cn-warning);
+  --color-warning-soft: var(--cn-warning-soft);
+}
+
+:root {
+  --cn-bg: #0c0a09;
+  --cn-surface: #171412;
+  --cn-raised: #211d1a;
+  --cn-raised-2: #2c2724;
+  --cn-raised-3: #3a3430;
+  --cn-text: #faf7f2;
+  --cn-muted: #d8d2ca;
+  --cn-brand-300: #f0cc72;
+  --cn-brand-400: #dea43a;
+  --cn-brand-500: #c4881c;
+  --cn-brand-600: #9a6812;
+  --cn-on-brand: #0c0a09;
+  --cn-line: #3a342f;
+  --cn-control: #736a61;
+  --cn-hover-subtle: #1c1917;
+  --cn-hover-soft: #26221f;
+  --cn-hover: #302b27;
+  --cn-hover-strong: #3d3732;
+  --cn-error: #f87171;
+  --cn-error-soft: #2e1718;
+  --cn-success: #6ee7b7;
+  --cn-success-soft: #102b23;
+  --cn-warning: #fed7aa;
+  --cn-warning-soft: #312115;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --cn-bg: #faf7f2;
+  --cn-surface: #f2ede5;
+  --cn-raised: #e9e2d8;
+  --cn-raised-2: #ddd4c8;
+  --cn-raised-3: #cfc4b6;
+  --cn-text: #171412;
+  --cn-muted: #1f1c19;
+  --cn-brand-300: #7c5206;
+  --cn-brand-400: #855806;
+  --cn-brand-500: #c4881c;
+  --cn-brand-600: #a36e0d;
+  --cn-on-brand: #171412;
+  --cn-line: #d8cfc3;
+  --cn-control: #796f65;
+  --cn-hover-subtle: #ece5dc;
+  --cn-hover-soft: #e4dcd1;
+  --cn-hover: #d8cfc3;
+  --cn-hover-strong: #c9beb0;
+  --cn-error: #b91c1c;
+  --cn-error-soft: #fceaea;
+  --cn-success: #046d4d;
+  --cn-success-soft: #e0f3eb;
+  --cn-warning: #9a3412;
+  --cn-warning-soft: #fbe9dc;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ink-950 text-paper-50 antialiased;
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-400;
+  }
+
+  img {
+    @apply block max-w-full;
+  }
+}
+
+@layer utilities {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .surface {
+    @apply border border-line bg-ink-900/80 backdrop-blur;
+  }
+}
+
+/* View Transitions API — subtle cross-fade between route changes */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: 180ms ease-out both fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 220ms ease-in both fade-in;
+  }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
