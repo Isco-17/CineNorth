@@ -1,0 +1,38 @@
+# Env
+.env
+.env.*
+!.env.example
+!.env.production.example
+!.env.compose.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Uploads (local dev fallback)
+cinenorth-backend/uploads/
+
+# Test/coverage
+coverage/
+playwright-report/
+test-results/
+
+# Documents (excluded from repo)
+*.docx
+
+# ERD artifacts (excluded)
+CineNorth_ERD_*
