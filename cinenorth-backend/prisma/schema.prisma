@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  admin
+  actor
+}
+
+enum VideoFormat {
+  hls
+  mp4
+  youtube
+  vimeo
+}
+
+enum VideoAssetStatus {
+  uploading
+  processing
+  ready
+  failed
+}
+
+enum FilmStatus {
+  draft
+  processing
+  pending_review
+  published
+}
+
+enum InquiryStatus {
+  new
+  contacted
+  closed
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(actor)
+  isActive     Boolean  @default(true) @map("is_active")
+  bio          String?  @db.Text
+  headshot     String?  @db.VarChar(500)
+  skills       String[] @default([])
+  location     String?  @db.VarChar(255)
+  instagramUrl String?  @map("instagram_url")
+  facebookUrl  String?  @map("facebook_url")
+  youtubeUrl   String?  @map("youtube_url")
+  xUrl         String?  @map("x_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  videoAssets    VideoAsset[]
+  films          Film[]
+  services       Service[]
+  testimonials   Testimonial[]
+  following      Follow[]       @relation("follower")
+  followers      Follow[]       @relation("following")
+  refreshTokens  RefreshToken[]
+
+  @@map("users")
+}
+
+model VideoAsset {
+  id              String           @id @default(uuid())
+  ownerId         String           @map("owner_id")
+  storageKey      String           @map("storage_key")
+  playbackUrl     String           @map("playback_url")
+  fileName        String           @map("file_name") @db.VarChar(255)
+  mimeType        String           @map("mime_type") @db.VarChar(100)
+  sizeBytes       BigInt           @map("size_bytes")
+  format          VideoFormat
+  status          VideoAssetStatus @default(uploading)
+  durationSeconds Int?             @map("duration_seconds")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  owner User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  film  Film?
+
+  @@map("video_assets")
+}
+
+model Film {
+  id              String      @id @default(uuid())
+  createdBy       String      @map("created_by")
+  title           String      @db.VarChar(200)
+  slug            String      @unique @db.VarChar(220)
+  synopsis        String      @db.Text
+  genre           String      @db.VarChar(80)
+  year            Int
+  durationMinutes Int?        @map("duration_minutes")
+  posterUrl       String?     @map("poster_url")
+  videoAssetId    String?     @unique @map("video_asset_id")
+  videoUrl        String      @map("video_url")
+  videoFormat     VideoFormat @map("video_format")
+  videoStatus     VideoAssetStatus @map("video_status") @default(ready)
+  trailerUrl      String?     @map("trailer_url")
+  videoProvider   String?     @map("video_provider") @db.VarChar(20)
+  status          FilmStatus  @default(draft)
+  isPublished     Boolean     @default(false) @map("is_published")
+  isFeatured      Boolean     @default(false) @map("is_featured")
+  isShowreel      Boolean     @default(false) @map("is_showreel")
+  publishedAt     DateTime?   @map("published_at")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  creator    User        @relation(fields: [createdBy], references: [id])
+  videoAsset VideoAsset? @relation(fields: [videoAssetId], references: [id])
+  credits    FilmCredit[]
+
+  @@map("films")
+}
+
+model FilmCredit {
+  id        String @id @default(uuid())
+  filmId    String @map("film_id")
+  actorId   String @map("actor_id")
+  actorName String @map("actor_name") @db.VarChar(120)
+  role      String @db.VarChar(120)
+
+  film Film @relation(fields: [filmId], references: [id], onDelete: Cascade)
+
+  @@unique([filmId, actorId])
+  @@map("film_credits")
+}
+
+model Follow {
+  id         String   @id @default(uuid())
+  followerId String   @map("follower_id")
+  actorId    String   @map("actor_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  follower User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  actor    User @relation("following", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, actorId])
+  @@map("follows")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  createdBy   String?  @map("created_by")
+  name        String   @db.VarChar(150)
+  slug        String   @unique @db.VarChar(220)
+  description String   @db.Text
+  priceFrom   Decimal? @map("price_from") @db.Decimal(12, 2)
+  priceUnit   String?  @map("price_unit") @db.VarChar(50)
+  currency    String   @default("UGX") @db.VarChar(3)
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  creator   User?     @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  inquiries Inquiry[]
+
+  @@map("services")
+}
+
+model Testimonial {
+  id          String   @id @default(uuid())
+  createdBy   String?  @map("created_by")
+  clientName  String   @map("client_name") @db.VarChar(120)
+  clientRole  String?  @map("client_role") @db.VarChar(120)
+  quote       String   @db.Text
+  photoUrl    String?  @map("photo_url")
+  isPublished Boolean  @default(false) @map("is_published")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  creator User? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@map("testimonials")
+}
+
+model Inquiry {
+  id          String        @id @default(uuid())
+  serviceId   String?       @map("service_id")
+  name        String        @db.VarChar(120)
+  email       String?       @db.VarChar(255)
+  phone       String?       @db.VarChar(20)
+  projectType String?       @map("project_type") @db.VarChar(120)
+  desiredDate String?       @map("desired_date") @db.VarChar(20)
+  budgetRange String?       @map("budget_range") @db.VarChar(80)
+  message     String        @db.Text
+  status      InquiryStatus @default(new)
+  adminNotes  String?       @map("admin_notes") @db.Text
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@map("inquiries")
+}
+
+model SiteSettings {
+  id             String   @id @default(uuid())
+  siteName       String   @map("site_name") @db.VarChar(150)
+  tagline        String?  @db.VarChar(255)
+  heroVideoUrl   String?  @map("hero_video_url")
+  aboutBio       String?  @map("about_bio") @db.Text
+  whatsappNumber String?  @map("whatsapp_number") @db.VarChar(20)
+  phone          String?  @db.VarChar(20)
+  email          String?  @db.VarChar(255)
+  location       String?  @db.VarChar(255)
+  facebookUrl    String?  @map("facebook_url")
+  instagramUrl   String?  @map("instagram_url")
+  youtubeUrl     String?  @map("youtube_url")
+  xUrl           String?  @map("x_url")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}
