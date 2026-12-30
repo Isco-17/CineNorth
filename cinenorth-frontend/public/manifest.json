@@ -1,0 +1,20 @@
+{
+  "name": "CineNorth",
+  "short_name": "CineNorth",
+  "description": "Actor & Filmmaker from Northern Uganda — watch original films and follow the journey.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#d99a2b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["entertainment", "lifestyle"],
+  "screenshots": []
+}
